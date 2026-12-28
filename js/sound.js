@@ -19,10 +19,15 @@ export function click(v = .4) { if (!c) return; const t = c.currentTime, e = g(0
 /* the same four notes as the other piece, slower, and never quite finished */
 const LINE = [57, 62, 65, 64, 57, 62, 65, 0, 53, 60, 65, 64, 50, 57, 62, 0];
 export function run(s, W, speed) {
-  if (!c || c.state !== 'running') return; const t = c.currentTime, set = (n, v, k = .3) => n.gain.setTargetAtTime(v, t, k), kit = Math.max(0, Math.min(1, (s - 1.35) * 2.4)) * Math.max(0, Math.min(1, (3.75 - s) * 2.4)), end = Math.max(0, Math.min(1, s - 3)), m = W.memory;
-  set(rainIn, kit * .075 * (1 - m * .6)); set(rainOut, .10 + kit * .05); set(buzz, (s < 1.4 ? .010 * W.flick : 0) + (W.was ? .012 * m : m * .02) * kit, .04); set(hum[0], (.02 + end * .16) * (1 - kit * .8)); set(hum[1], (.016 + end * .13) * (1 - kit * .8)); set(murmur, Math.max(0, m - .35) * .42 * kit, .5);
-  if (m > .4 && t > tick) { click(.10 * m); tick = t + 1; }
+  if (!c || c.state !== 'running') return; const t = c.currentTime, set = (n, v, k = .3) => n.gain.setTargetAtTime(v, t, k), cl = x => Math.max(0, Math.min(1, x)), kit = cl((s - 1.35) * 2.4) * cl((3.75 - s) * 2.4), small = cl((s - 4.3) * 2.4) * cl((6.7 - s) * 2.6), end = cl(s - 3), calm = W.calm, k = W.table, h = W.hall, m = Math.max(k, h, W.small, W.photo);
+  /* the rain stops while you remember, and stops for good at the end */
+  set(rainIn, (kit * .075 + small * .035) * (1 - m * .95) * (1 - calm)); set(rainOut, (.10 + kit * .05) * (1 - m * .8) * (1 - calm * .85)); set(buzz, (s < 1.4 ? .010 * W.flick * (1 - h) : 0) + .006 * k * kit, .04);
+  set(hum[0], (.02 + end * .13 * (1 - small * .85) + W.left * .30) * (1 - kit * .8) * (1 - calm * .55 + W.left)); set(hum[1], (.016 + end * .11 * (1 - small * .85) + W.right * .30) * (1 - kit * .8) * (1 - calm * .55 + W.right));
+  set(murmur, h * .34 + k * kit * .16 + W.left * .16, .5);
+  if (k > .4 && t > tick) { click(.07 * k); tick = t + 1; }
+  if (h > .3 && t > tick) { thud(.10 * h, 52 + Math.random() * 16); tick = t + .22 + Math.random() * .3; }                       // everyone else's footsteps
   if (speed > .1 && t - lastStep > .85 / Math.min(1.6, .6 + speed)) { lastStep = t; if (Math.random() < .45) creak(.25 + Math.random() * .3, Math.random() * .6 - .3); else thud(.16 + Math.random() * .08, 58); }
-  if (t > next - .1) { const q = LINE[note % LINE.length], warm = m > .4; if (q) hammer(q, (.10 + Math.random() * .05) * (warm ? 1.7 : 1), Math.max(t, next)); if (warm && note % 4 === 0) hammer([46, 41, 43, 45][(note / 4 | 0) % 4] + 12, .14, Math.max(t, next)); note++; next = Math.max(t, next) + (warm ? .62 : 1.75) * (1 + (Math.random() - .5) * .10) * (note % 4 === 0 && !warm ? 2.1 : 1); }
+  if (t > next - .1) { const q = LINE[note % LINE.length], warm = m > .4, box = W.small > .35 || W.photo > .4, at = Math.max(t, next); if (q) { if (box) chime(q + 24, .085, at); else hammer(q, (.10 + Math.random() * .05) * (warm ? 1.7 : 1) * (1 - calm * .35), at); } if (warm && note % 4 === 0) hammer([46, 41, 43, 45][(note / 4 | 0) % 4] + 12, box ? .07 : .14, at); note++; next = at + (warm ? box ? .5 : .62 : 1.75) * (1 + (Math.random() - .5) * .10) * (note % 4 === 0 && !warm ? 2.1 : 1); }
 }
+function chime(m, v, t) { const o = g(0, room), d = g(.35, out); o.connect(d); o.gain.setValueAtTime(v, t); o.gain.setTargetAtTime(0, t + .01, .5); for (const [n, a] of [[1, 1], [2.76, .32], [5.4, .16]]) { const x = c.createOscillator(); x.frequency.value = hz(m) * n; x.connect(g(a, o)); x.start(t); x.stop(t + 3); } }
 export const sound = v => { on = v; if (c) { if (v) c.resume(); out.gain.setTargetAtTime(v ? .9 : 0, c.currentTime, .3); } }, hush = () => { if (c) { out.gain.setTargetAtTime(0, c.currentTime, .2); setTimeout(() => c.state === 'running' && c.suspend(), 700); } }, wake = () => { if (c && on) { c.resume(); out.gain.setTargetAtTime(.9, c.currentTime, .6); } };

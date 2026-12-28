@@ -24,16 +24,15 @@ def target(k):
     for m in bpy.data.materials: n=m.node_tree.nodes['BAKE']; n.image=imgs[k]; m.node_tree.nodes.active=n; [setattr(q,'select',q==n) for q in m.node_tree.nodes]
 S.cycles.samples=SPP; S.cycles.max_bounces=6; S.cycles.diffuse_bounces=6; S.cycles.use_adaptive_sampling=True; S.cycles.adaptive_threshold=.02; S.cycles.sample_clamp_indirect=4; S.cycles.caustics_reflective=False; S.cycles.caustics_refractive=False
 bk_=S.render.bake; bk_.use_pass_direct=True; bk_.use_pass_indirect=True; bk_.use_pass_color=False; bk_.margin=6; bk_.use_clear=False
-eL.hide_render=eR.hide_render=end.hide_render=True; glass.hide_render=True; b.inputs['Emission Strength'].default_value=0
+eL.hide_render=eR.hide_render=end.hide_render=C.hide_render=True; glass.hide_render=True; b.inputs['Emission Strength'].default_value=0
 L={'hall':[LH],'moon':LM,'lamp':[LK,LK2]}
 if __name__=='__main__' and 'nobake' not in sys.argv:
   for ln,ls in L.items():
     for q in (LH,LK,LK2,*LM): q.hide_render=q not in ls
-    for k,os in (('shell',[shell]),('things',[things,A,B,C]),('kid',[kid])):
+    for k,os in (('shell',[shell]),('things',[things,A,B]),('kid',[kid])):
         if 'only='+k not in sys.argv and any(a.startswith('only=') for a in sys.argv): continue
         im=imgs[k]; im.pixels.foreach_set(np.zeros(SZ*SZ*4,np.float32)); target(k); t=time.time()
         for o in os:
-            A.hide_render=(ln=='lamp') if o not in(A,C) else o is C; C.hide_render=(ln!='lamp') if o not in(A,C) else o is A
             sel([o]); o.data.uv_layers.active=o.data.uv_layers['LM']; bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},use_clear=False,margin=6,uv_layer='LM')
         px=np.empty(SZ*SZ*4,np.float32); im.pixels.foreach_get(px); np.save(O+f'{k}_{ln}.npy',px.reshape(SZ,SZ,4)[...,:3]); print(ln,k,round(time.time()-t),'s',px.max(),flush=True)
 for o in (A,B,C,end,eL,eR,glass): o.hide_render=False
@@ -41,5 +40,5 @@ end.location.y=-100; eL.location=(.725,-100,0); eR.location=(-.725,-100,0); sel(
 b.inputs['Emission Strength'].default_value=1
 for m in bpy.data.materials: m.node_tree.nodes.remove(m.node_tree.nodes['BAKE'])
 for o in (shell,things,A,B,C,end,kid,eL,eR): o.data.uv_layers.active=o.data.uv_layers['UVMap']; o.data.uv_layers['UVMap'].active_render=True
-sel([shell,things,A,B,C,end,glass,pane,bh,bk,kid,eL,eR,pane2,bc]); bpy.ops.export_scene.gltf(filepath=O+'house.glb',use_selection=True,export_image_format='WEBP',export_image_quality=82,export_yup=True,export_apply=False,export_tangents=False)
+sel([shell,things,A,B,end,glass,pane,bh,bk,kid,eL,eR,pane2,bc]); bpy.ops.export_scene.gltf(filepath=O+'house.glb',use_selection=True,export_image_format='WEBP',export_image_quality=82,export_yup=True,export_apply=False,export_tangents=False)
 print('done',flush=True)
