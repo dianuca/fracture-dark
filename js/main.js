@@ -59,7 +59,7 @@ function step(dt, draw = true) {
   idle += dt; const base = Math.round(goal), lean = goal - rest, near = clamp(!holding && Math.abs(lean) > .05 && Math.abs(lean) <= .5 && Math.sign(lean) === way ? rest + way : base, 0, LAST);
   if (idle > .12) goal += (near - goal) * (1 - Math.exp(-Math.min(2.4, (idle - .12) * 8) * dt)); if (Math.abs(near - goal) < .001) { goal = near; if (idle > .5) { rest = near; way = 0; } }
   { const w = 2 / (O.still ? .4 : 1.05), x = w * dt, q = 1 / (1 + x + .48 * x * x + .235 * x * x * x), d = s - goal, tv = (vel + w * d) * dt; vel = (vel - w * tv) * q; s = goal + (d + tv) * q; }
-  const k = Math.round(s); if (k !== stop && Math.abs(s - k) < .16) say(k); else if (stop >= 0 && Math.abs(s - stop) > .24) { stop = -1; clearTimeout(say.t); clearTimeout(say.v); for (const i of ['copy', 'intro', 'end', 'b-start', 'pick', 'msg']) $(i).classList.add('off'); }
+  const k = Math.round(s); if (k !== stop && Math.abs(s - k) < .16) say(k); else if (stop >= 0 && Math.abs(s - stop) > .24) { stop = -1; clearTimeout(say.t); clearTimeout(say.v); for (const i of ['copy', 'intro', 'end', 'b-start', 'pick']) $(i).classList.add('off'); }
   W.side = hand || (ptr[0] < 0 ? -1 : 1); W.update(dt, s, holding || !!hand); $('act').style.opacity = holding ? 0 : ''; $('voice').style.opacity = holding ? 0 : ''; E.FX.fade += (0 - E.FX.fade) * (1 - Math.exp(-dt * .8)); pose(); A.run(s, W, Math.max(Math.abs(vel) * 1.6, holding && Math.abs(s - S.again) < .35 ? .8 : 0)); if (draw) E.render();
 }
 function loop(n) { requestAnimationFrame(loop); if (paused || !ready || window.__still) { last = 0; return; } const raw = last ? n - last : 16.7; last = n; beat += (clamp(raw / 1000, 1 / 144, .05) - beat) * .12; step(raw > 50 ? .05 : beat); E.adapt(raw); }
@@ -67,7 +67,6 @@ function loop(n) { requestAnimationFrame(loop); if (paused || !ready || window._
   const fail = m => { $('note').textContent = m; $('b-start').hidden = $('bar').hidden = true; document.body.classList.add('ready'); };
   try { E.init(cv); } catch (e) { console.error(e); return fail('This piece needs WebGL 2, and this browser could not start it. Try a current browser with hardware acceleration on.'); }
   try { W = await build(p => $('load').style.transform = `scaleX(${p})`); } catch (e) { console.error(e); return fail('The house could not be loaded. Check the connection and reload the page.'); }
-  W.onphone = () => { A.buzz(); const m = $('msg'); m.classList.remove('off'); clearTimeout(m.t); m.t = setTimeout(() => m.classList.add('off'), 9500); };
   W.onchoose = k => { A.creak(.5, k === 'left' ? -.4 : .4); hand = 0; setTimeout(() => { if (stop === S.doors) go(S.end); }, 1500); };
   for (const [id, v] of [['b-l', -1], ['b-r', 1]]) $(id).onclick = () => { wake(); hand = hand === v ? 0 : v; A.creak(.35, v * .4); }; $('b-n').onclick = () => { hand = 0; go(S.end); };
   const names = ['Neither', ...T.slice(1, -1).map(t => t[0]), 'The end']; $('rail').innerHTML = names.map((n, i) => `<button aria-label="${n}"></button>`).join(''); [...$('rail').children].forEach((b, i) => b.onclick = () => go(i));
