@@ -7,7 +7,7 @@ try { O.still = localStorage.neitherStill ? localStorage.neitherStill === '1' : 
 const LAST = S.end, HOLD = 'Hold to remember.';
 /*   name, what is said, what can be done, and the tired voice that goes quiet while you hold */
 const T = [null,
-  ['The hall', 'From outside, it always looks empty.', HOLD, 'You should have chosen by now.'],
+  ['The hall', 'From outside, it always looks empty.', HOLD, 'You should have moved on by now.'],
   ['The mirror', 'This is what they see.', HOLD, 'Don\u2019t let them look too long.'],
   ['The table', 'I still set the table for who we used to be.', HOLD, 'You were happier then.'],
   ['The key', 'It opens the door on the right. I have had it since spring.', HOLD, 'What if you lose what you have?'],
@@ -16,7 +16,7 @@ const T = [null,
   ['The small room', 'It was simpler here. Then I grew up all at once.', HOLD, 'You can\u2019t go back.'],
   ['The picture', 'I had already stood there once.', HOLD, 'And you still don\u2019t know.'],
   ['The bed', 'It rains in here. I still sleep on my side.', HOLD, 'People leave. You know that.'],
-  ['The doors', 'On the left, everything I know. On the right, everything I don\u2019t.', '', 'I was only ever scared.'], null];
+  ['The doors', 'On the left, everything that was. On the right, everything that isn\u2019t yet.', '', 'I was only ever scared.'], null];
 const ENDS = { left: ['I went back.', 'It was warm, and it was over.'], right: ['I looked.', 'I couldn\u2019t see anything yet. I didn\u2019t close it.'], none: ['I stayed a while.', 'It was quiet. For once, that was enough.'] };
 /*        s      camera                look at               focus */
 const KEY = [[0, [.02, 1.52, 1.75], [0, 1.30, -6], 5.5], [1, [.03, 1.50, .35], [0, 1.22, -8], 5], [1.5, [-.12, 1.50, -1.15], [.35, 1.40, -4.6], 3], [2, [-.28, 1.50, -2.31], [.843, 1.47, -2.45], 2.1], [2.34, [-.20, 1.50, -2.55], [.15, 1.38, -4.8], 2.6], [2.64, [-.04, 1.49, -2.92], [-3.0, 1.18, -3.6], 2.6],

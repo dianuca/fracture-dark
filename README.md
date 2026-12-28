@@ -1,6 +1,6 @@
 # Neither
 
-A house everyone thinks is empty. It is not; it only gets warm for whoever stays. A slow 3D story told by scrolling, with two doors at the end of the hall.
+A house everyone thinks is empty. It is not; it only gets warm for whoever stays. A slow 3D story about childhood and everything after it, with two doors at the end: the past and the future.
 
 Scroll to move, hold to stay with something. It is fiction.
 
