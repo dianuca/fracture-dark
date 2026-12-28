@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Neither</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000">
+<meta name="description" content="A house at night, with two doors at the end of the hall. A short, quiet 3D walk about being stuck between two choices.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:url" content="https://dianuca.github.io/fracture-dark/"><meta property="og:title" content="Neither"><meta property="og:description" content="Two doors at the end of the hall."><meta property="og:image" content="https://dianuca.github.io/fracture-dark/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html,body{height:100%;background:#000;color:#d9d3c5;font:400 17px/1.45 'Host Grotesk',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.g{position:fixed;transition:opacity 1.1s ease;text-shadow:0 0 18px #000c,0 0 4px #0008}.off{opacity:0!important;pointer-events:none}p{text-wrap:balance}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:10px 12px;min-height:44px;cursor:pointer;text-shadow:inherit;text-decoration:none;display:inline-flex;align-items:center}button:focus-visible,a:focus-visible,input:focus-visible{outline:1px solid #d9d3c5;outline-offset:2px}
+#intro{left:32px;bottom:calc(30px + env(safe-area-inset-bottom));max-width:27em}#intro h1{font-weight:300;font-size:clamp(56px,10vw,136px);line-height:.95;letter-spacing:-.045em;margin:0 0 18px -.05em}#note{font-size:15px;color:#aaa496;margin-top:8px}
+#b-start{right:26px;bottom:calc(22px + env(safe-area-inset-bottom))}#b-start:after{content:'';position:absolute;left:50%;bottom:0;width:1px;height:14px;background:currentColor;opacity:.6}
+#copy{left:32px;bottom:calc(30px + env(safe-area-inset-bottom));max-width:26em}#name{font-size:32px;font-weight:400;letter-spacing:-.02em;line-height:1.1}#line{margin-top:6px}#act{margin-top:16px;font-size:15px;font-weight:500;transition:opacity .5s;min-height:1.4em}
+#intro,#copy{pointer-events:none}#copy:before{content:'';position:absolute;inset:-70px -120px -80px -60px;z-index:-1;background:radial-gradient(closest-side,#000a,#0000)}#bar{top:calc(14px + env(safe-area-inset-top));right:14px;font-size:15px}
+#rail{right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}#rail button{width:44px;min-height:34px;padding:0;justify-content:flex-end}#rail button:after{content:'';width:14px;height:1px;background:currentColor;opacity:.4;transition:.5s}#rail button[aria-current=true]:after{width:32px;opacity:1}
+#end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:24px 24px calc(48px + env(safe-area-inset-bottom));pointer-events:none}#end:not(.off) button,#end:not(.off) a{pointer-events:auto}#end p{font-size:clamp(24px,3vw,36px);font-weight:300;letter-spacing:-.02em;line-height:1.2}#end small{font-size:15px;color:#b5ae9f;margin:12px 0 14px}
+#wait{inset:auto 32px 20px;height:1px;background:#d9d3c522}#load{height:100%;background:#d9d3c5;transform:scaleX(0);transform-origin:0 0;transition:transform .4s}.ready #wait{opacity:0}body:not(.ready) :is(#bar,#rail,#b-start){opacity:0;pointer-events:none}
+dialog{background:#0d0d0cf2;color:inherit;border:0;padding:28px;margin:auto;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-weight:400;font-size:24px;margin-bottom:14px}dialog label{display:flex;justify-content:space-between;align-items:center;min-height:48px;gap:20px}dialog input{width:22px;height:22px;accent-color:#d9d3c5}dialog form{margin-top:14px;display:flex;gap:8px;margin-left:-12px}
+@media(max-width:700px){#intro,#copy{left:18px;right:70px;bottom:calc(20px + env(safe-area-inset-bottom))}#intro{right:18px;padding-bottom:58px}#b-start{left:6px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#b-start:after{display:none}#rail{right:12px}#bar{right:6px;top:calc(6px + env(safe-area-inset-top))}}
+@media(max-height:460px){#intro h1{font-size:52px;margin-bottom:8px}#copy,#intro{bottom:14px}#name{font-size:26px}#act{margin-top:6px}#end{padding-bottom:14px}#rail button{min-height:26px}}
+@media(prefers-reduced-motion:reduce){.g{transition-duration:.01s}}
+#gone{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script></head>
+<body><canvas id="c" aria-label="A dark hallway at night. Two closed doors at the far end, with light underneath both."></canvas>
+<div id="intro" class="g"><h1>Neither</h1><p>There are two doors at the end of the hall. You do not have to choose yet.</p><p id="note">Dark and quiet, about loneliness and being stuck. Nothing jumps out. Better with headphones.</p></div>
+<button id="b-start" class="g">Scroll</button>
+<div id="copy" class="g off" aria-live="polite"><h2 id="name"></h2><p id="line"></p><p id="act"></p></div>
+<nav id="rail" class="g" aria-label="Scenes"></nav><div id="bar" class="g"><button id="b-set">Settings</button><button id="b-leave">Leave</button></div>
+<div id="end" class="g off" inert><p>The longer you wait,<br>the further they are.</p><small>The other rooms are still shut.</small><button id="b-again">Go back in</button></div>
+<div id="wait" class="g"><div id="load"></div></div>
+<dialog id="set" aria-labelledby="h-set"><h2 id="h-set">Settings</h2><label>Sound<input type="checkbox" id="o-sound" checked></label><label>Less camera movement<input type="checkbox" id="o-still"></label><form method="dialog"><button>Done</button></form></dialog>
+<dialog id="leave" aria-labelledby="h-leave"><h2 id="h-leave">Leave the house?</h2><p>You can stop at any point. Nothing is kept.</p><form method="dialog"><button id="b-out" value="out">Leave</button><button>Stay</button></form></dialog>
+<div id="gone" hidden><p>You are outside.</p><button id="b-back">Go back in</button></div>
+<script type="module" src="./js/main.js"></script></body></html>
