@@ -1,5 +1,6 @@
 // The sound of a house at night, made here: rain, wiring, floorboards, and a piano in another room.
-let c, out, room, on = true, N, rainIn, rainOut, buzz, hum, murmur, tick = 0, next = 0, note = 0, lastStep = 0;
+import { S } from './house.js';
+let c, out, room, on = true, N, rainIn, rainOut, wire, hum, murmur, tick = 0, next = 0, note = 0, lastStep = 0;
 const hz = m => 440 * 2 ** ((m - 69) / 12), g = (v, to) => { const x = c.createGain(); x.gain.value = v; x.connect(to); return x; }, f = (type, fr, q, to) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = fr; x.Q.value = q; x.connect(to); return x; }, src = (to, rate = 1) => { const s = c.createBufferSource(); s.buffer = N; s.loop = true; s.playbackRate.value = rate; s.connect(to); s.start(0, Math.random() * 3); return s; }, pan = (v, to) => { const p = c.createStereoPanner(); p.pan.value = v; p.connect(to); return p; };
 export function start() {
   if (c) { if (c.state === 'suspended' && on && !document.hidden) c.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { c = new A(); } catch { return; }
@@ -8,7 +9,7 @@ export function start() {
   const ir = c.createBuffer(2, sr * 2.6, sr); for (let k = 0; k < 2; k++) { const a = ir.getChannelData(k); let lp = 0; for (let i = 0; i < a.length; i++) { const e = Math.exp(-i / sr * 2.6); lp += ((Math.random() * 2 - 1) - lp) * (.5 * e + .06); a[i] = lp * e; } } const cv = c.createConvolver(); cv.buffer = ir; cv.connect(g(.8, out)); room = g(1, cv);
   src(f('lowpass', 95, .5, g(.34, out)), .5);                                                  // the house, breathing
   rainOut = g(.05, out); src(f('lowpass', 520, .3, rainOut)); rainIn = g(0, pan(-.15, out)); src(f('bandpass', 2600, .35, rainIn)); src(f('highpass', 5200, .4, g(.35, rainIn)), 1.3);
-  buzz = g(0, out); for (const [q, v] of [[100, .5], [200, .3], [300, .16], [500, .06]]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = q; o.connect(g(v, buzz)); o.start(); }
+  wire = g(0, out); for (const [q, v] of [[100, .5], [200, .3], [300, .16], [500, .06]]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = q; o.connect(g(v, wire)); o.start(); }
   hum = [g(0, pan(-.7, out)), g(0, pan(.7, out))]; [[50, 57, 62], [52, 59, 64]].forEach((ch, i) => { const lp = f('lowpass', i ? 520 : 300, .4, hum[i]); ch.forEach((m, k) => [-5, 5].forEach(q => { const o = c.createOscillator(); o.type = i ? 'sine' : 'sawtooth'; o.frequency.value = hz(m - (i ? 0 : 0)); o.detune.value = q + k; o.connect(g(.12, lp)); o.start(); })); });
   murmur = g(0, room); const mo = g(1, murmur); [[420, .9], [700, 1.3], [1100, .7]].forEach(([q, r]) => { const v = g(.3, mo), b = f('bandpass', q, 5, v); src(b, .8); const l = c.createOscillator(); l.frequency.value = 2.1 * r + 1; const lg = g(.3, v.gain); l.connect(lg); l.start(); }); next = c.currentTime + 1.5;
 }
@@ -19,15 +20,18 @@ export function click(v = .4) { if (!c) return; const t = c.currentTime, e = g(0
 /* the same four notes as the other piece, slower, and never quite finished */
 const LINE = [57, 62, 65, 64, 57, 62, 65, 0, 53, 60, 65, 64, 50, 57, 62, 0];
 export function run(s, W, speed) {
-  if (!c || c.state !== 'running') return; const t = c.currentTime, set = (n, v, k = .3) => n.gain.setTargetAtTime(v, t, k), cl = x => Math.max(0, Math.min(1, x)), kit = cl((s - 1.35) * 2.4) * cl((3.75 - s) * 2.4), small = cl((s - 4.3) * 2.4) * cl((6.7 - s) * 2.6), end = cl(s - 3), calm = W.calm, k = W.table, h = W.hall, m = Math.max(k, h, W.small, W.photo);
+  if (!c || c.state !== 'running') return; const t = c.currentTime, set = (n, v, k = .3) => n.gain.setTargetAtTime(v, t, k), cl = x => Math.max(0, Math.min(1, x)), room_ = (a, b) => cl((s - a + .65) * 2.4) * cl((b + .75 - s) * 2.4), kit = room_(S.table, S.key), small = room_(S.small, S.picture), win = room_(S.window, S.window), bed = room_(S.bed, S.bed), end = cl(s - S.key), calm = W.calm, k = W.table, h = Math.max(W.hall, W.mirror), v = W.window, b = W.bed, m = Math.max(k, h, W.small, W.photo, v, b);
   /* the rain stops while you remember, and stops for good at the end */
-  set(rainIn, (kit * .075 + small * .035) * (1 - m * .95) * (1 - calm)); set(rainOut, (.10 + kit * .05) * (1 - m * .8) * (1 - calm * .85)); set(buzz, (s < 1.4 ? .010 * W.flick * (1 - h) : 0) + .006 * k * kit, .04);
-  set(hum[0], (.02 + end * .13 * (1 - small * .85) + W.left * .30) * (1 - kit * .8) * (1 - calm * .55 + W.left)); set(hum[1], (.016 + end * .11 * (1 - small * .85) + W.right * .30) * (1 - kit * .8) * (1 - calm * .55 + W.right));
-  set(murmur, h * .34 + k * kit * .16 + W.left * .16, .5);
-  if (k > .4 && t > tick) { click(.07 * k); tick = t + 1; }
+  set(rainIn, ((kit * .075 + small * .035 + win * .085) * (1 - m * .95) + bed * .20 * (1 - cl(b * 1.5))) * (1 - calm)); set(rainOut, (.10 + kit * .05 + bed * .10) * (1 - m * .8) * (1 - calm * .85)); set(wire, (s < 1.4 ? .010 * W.flick * (1 - h) : 0) + .006 * k * kit, .04);
+  const inRoom = Math.max(kit, small, win, bed); set(hum[0], (.02 + end * .13 + W.left * .30) * (1 - inRoom * .8) * (1 - calm * .55 + W.left)); set(hum[1], (.016 + end * .11 + W.right * .30) * (1 - inRoom * .8) * (1 - calm * .55 + W.right));
+  set(murmur, h * .34 + k * kit * .34 + v * win * .26 + W.left * .16, .5);
+  if (k > .4 && t > tick) { if (Math.random() < .45) clink(.05 * k); click(.05 * k); tick = t + .5 + Math.random() * .5; }
   if (h > .3 && t > tick) { thud(.10 * h, 52 + Math.random() * 16); tick = t + .22 + Math.random() * .3; }                       // everyone else's footsteps
   if (speed > .1 && t - lastStep > .85 / Math.min(1.6, .6 + speed)) { lastStep = t; if (Math.random() < .45) creak(.25 + Math.random() * .3, Math.random() * .6 - .3); else thud(.16 + Math.random() * .08, 58); }
-  if (t > next - .1) { const q = LINE[note % LINE.length], warm = m > .4, box = W.small > .35 || W.photo > .4, at = Math.max(t, next); if (q) { if (box) chime(q + 24, .085, at); else hammer(q, (.10 + Math.random() * .05) * (warm ? 1.7 : 1) * (1 - calm * .35), at); } if (warm && note % 4 === 0) hammer([46, 41, 43, 45][(note / 4 | 0) % 4] + 12, box ? .07 : .14, at); note++; next = at + (warm ? box ? .5 : .62 : 1.75) * (1 + (Math.random() - .5) * .10) * (note % 4 === 0 && !warm ? 2.1 : 1); }
+  if (t > next - .1) { const q = LINE[note % LINE.length], warm = m > .4, box = W.small > .35 || W.photo > .4 || v > .4, at = Math.max(t, next); if (q) { if (box) chime(q + 24, .085, at); else hammer(q, (.10 + Math.random() * .05) * (warm ? 1.7 : 1) * (1 - calm * .35), at); } if (warm && note % 4 === 0) hammer([46, 41, 43, 45][(note / 4 | 0) % 4] + 12, box ? .07 : .14, at); note++; next = at + (warm ? box ? .5 : .62 : 1.75) * (1 + (Math.random() - .5) * .10) * (note % 4 === 0 && !warm ? 2.1 : 1); }
 }
+/* a glass, a spoon, somebody laughing at the other end of the table */
+function clink(v) { const t = c.currentTime, f0 = 2100 + Math.random() * 1700; for (const [n, a] of [[1, 1], [2.32, .5], [3.9, .25]]) { const o = g(0, room), x = c.createOscillator(); o.gain.setValueAtTime(v * a, t); o.gain.setTargetAtTime(0, t, .10); x.frequency.value = f0 * n; x.connect(o); x.start(t); x.stop(t + .8); } }
 function chime(m, v, t) { const o = g(0, room), d = g(.35, out); o.connect(d); o.gain.setValueAtTime(v, t); o.gain.setTargetAtTime(0, t + .01, .5); for (const [n, a] of [[1, 1], [2.76, .32], [5.4, .16]]) { const x = c.createOscillator(); x.frequency.value = hz(m) * n; x.connect(g(a, o)); x.start(t); x.stop(t + 3); } }
+export function buzz() { if (!c) return; const t = c.currentTime; for (const d of [0, .62]) { const e = g(0, f('lowpass', 420, .6, g(.5, pan(-.3, out)))), x = c.createOscillator(); x.type = 'sawtooth'; x.frequency.value = 148; x.connect(e); e.gain.setValueAtTime(0, t + d); e.gain.linearRampToValueAtTime(.13, t + d + .02); e.gain.setValueAtTime(.13, t + d + .36); e.gain.linearRampToValueAtTime(0, t + d + .42); x.start(t + d); x.stop(t + d + .5); } }
 export const sound = v => { on = v; if (c) { if (v) c.resume(); out.gain.setTargetAtTime(v ? .9 : 0, c.currentTime, .3); } }, hush = () => { if (c) { out.gain.setTargetAtTime(0, c.currentTime, .2); setTimeout(() => c.state === 'running' && c.suspend(), 700); } }, wake = () => { if (c && on) { c.resume(); out.gain.setTargetAtTime(.9, c.currentTime, .6); } };

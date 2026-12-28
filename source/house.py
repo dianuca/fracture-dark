@@ -3,7 +3,7 @@ import bpy, numpy as np, math, random
 from mathutils import Vector, Matrix, Euler
 T='/home/claude/dark/tex/'; RND=random.Random(5)
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
-MAT={}; SCALE=dict(floor=2,wood=1.3,trim=1.5,green=1.5,cab=1.5,paper=1.25,paperclean=1.25,plaster=2.6,tile=1,lino=1.2,linen=.35,wool=.4,runner=1,stars=1.5,quilt=1.1,fur=.25,kidphoto=1)
+MAT={}; SCALE=dict(floor=2,wood=1.3,trim=1.5,green=1.5,cab=1.5,paper=1.25,paperclean=1.25,plaster=2.6,tile=1,lino=1.2,linen=.35,wool=.4,runner=1,stars=1.5,quilt=1.1,fur=.25,kidphoto=1,drawA=1,drawB=1,drawC=1)
 def mat(n,color=None,rough=.4,metal=0,tex=True,emit=None):
     if n in MAT: return MAT[n]
     m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
@@ -89,9 +89,11 @@ def wains(side,a,b,grp='trimh'):
     n=max(1,round(L/.52))
     for i in range(n+1): y=a+(L)*i/n; y=min(max(y,a+.045),b-.045); box('ms',(x,y,.595),(.016,.09,.67),'green',grp,2)
 def run(side,a,b): wains(side,a,b); wall(side,a,b,WZ,HH,'paper','wp'); box('cor',(side*(HW-.03),(a+b)/2,HH-.045),(.06,b-a,.09),'plaster','trimh',1,.02)
-SD=[(-1,-.75),(1,1.35),(-1,6.95),(1,8.6)]               # shut doors along the hall
+OX0,OX1=-5.15,-1.02; OY0,OY1=6.0,9.45; OD0,OD1=6.75,7.70; OW0,OW1,OB,OT=6.55,8.95,.62,2.28
+QX0,QX1=1.02,5.0; QY0,QY1=7.65,11.35; QD0,QD1=8.05,8.95; QW0,QW1,QB,QT=8.70,10.30,.80,2.15
+SD=[(-1,-.75),(1,1.35)]               # shut doors along the hall
 for side in (-1,1):
-    cuts=sorted([(y-.41-.107,y+.41+.107) for s,y in SD if s==side]+([(DY0-.107,DY1+.107)] if side<0 else [(CD0-.107,CD1+.107)])); a=Y0
+    cuts=sorted([(y-.41-.107,y+.41+.107) for s,y in SD if s==side]+([(DY0-.107,DY1+.107),(OD0-.107,OD1+.107)] if side<0 else [(CD0-.107,CD1+.107),(QD0-.107,QD1+.107)])); a=Y0
     for c0,c1 in cuts:
         run(side,a,c0); top=2.05+.107; wall(side,c0,c1,top,HH,'paper','wt'); box('cor',(side*(HW-.03),(c0+c1)/2,HH-.045),(.06,c1-c0,.09),'plaster','trimh',1,.02); a=c1
     run(side,a,Y1)
@@ -118,7 +120,10 @@ def frame(y,z,w,h,side,m='photo',tilt=0):
     x=side*(HW-.012); e=(tilt,0,0)
     for q in (-1,1): box('fr',(x,y+q*(w/2-.011)*math.cos(tilt),z+q*(w/2-.011)*math.sin(tilt)),(.022,.022,h),'wood','small',2,.004,e); box('fr',(x,y-q*(h/2-.011)*math.sin(tilt),z+q*(h/2-.011)*math.cos(tilt)),(.022,w,.022),'wood','small',1,.004,e)
     box('mt',(x+side*.004,y,z),(.006,w-.04,h-.04),'paperw','small',1,0,e); box('ph',(x+side*.0005,y,z),(.006,w-.13,h-.13),m,'small',1,0,e)
-frame(4.55,1.62,.30,.38,1); frame(4.12,1.55,.22,.28,1,'photo2',.04); frame(2.35,1.62,.34,.44,1); frame(6.35,1.6,.3,.38,1,'photo2'); frame(7.2,1.64,.24,.3,1)
+frame(4.55,1.62,.30,.38,1); frame(4.12,1.55,.22,.28,1,'photo2',.04); 
+MY,MZ,MW,MH=2.42,1.50,.54,.80                                    # the mirror: only its frame; the glass is made in the browser
+for q in (-1,1): box('mr',(HW-.018,MY+q*(MW/2+.025),MZ),(.034,.055,MH+.10),'wood','small',2,.010); box('mr',(HW-.018,MY,MZ+q*(MH/2+.025)),(.034,MW+.10,.055),'wood','small',1,.010)
+frame(6.35,1.6,.3,.38,1,'photo2'); frame(7.2,1.64,.24,.3,1)
 quad('ghost',[(HW-.0015,3.62,1.36),(HW-.0015,3.20,1.36),(HW-.0015,3.20,1.90),(HW-.0015,3.62,1.90)],'paperclean','small',(.38,1.36)); lathe('nail',[(0,.02),(.004,.02),(.004,.018),(.0015,.017),(.0015,0)],(HW,3.41,1.86),'steel','small',10,rot=(0,-math.pi/2,0))
 # coat rail: many hooks, one coat
 box('cr',(-HW+.014,1.35,1.72),(.028,1.25,.11),'green','small',1,.006)
@@ -195,9 +200,11 @@ setting(TY-.45,1,0); setting(TY+.44,-1,1)
 glassp=[(0,.006),(.029,.006),(.033,.108),(.0345,.108),(.031,0),(0,0)]; lathe('g1',glassp,(TX+.22,TY-.26,TZ),'glass','glass',36); lathe('g2',glassp,(TX-.21,TY+.24,TZ),'glass','glass',36); lathe('water',[(0,.007),(.0285,.007),(.0305,.052),(0,.052)],(TX-.21,TY+.24,TZ),'glass','glass',36)
 lathe('vase',[(0,.004),(.03,.004),(.046,.05),(.04,.10),(.018,.15),(.022,.175),(.019,.175),(.015,.15),(.036,.10),(0,.02)],(TX+.04,TY+.0,TZ),'shade','small',36)
 for i in range(5):
-    a=i*1.26+.3; r=.09+.03*(i%3); z=.33-.05*(i%2); p=[(TX+.04,TY,TZ+.15),(TX+.04+.02*math.cos(a),TY+.02*math.sin(a),TZ+.24),(TX+.04+r*.6*math.cos(a),TY+r*.6*math.sin(a),TZ+z),(TX+.04+r*math.cos(a),TY+r*math.sin(a),TZ+z-.07)]; tube('stm',p,.0018,'wilt','small',5); lathe('hdf',[(0,.0),(.012,-.006),(.022,-.022),(.013,-.034),(0,-.03)],p[-1],'wilt','small',9,sx=1,sy=.8,rot=(.5*math.cos(a),.4,a))
-for i in range(7): a=RND.random()*6.3; r=.06+RND.random()*.13; box('pt',(TX+.04+r*math.cos(a),TY+r*math.sin(a),TZ+.002),(.018,.010,.0015),'wilt','small',0,0,(RND.uniform(-.2,.2),RND.uniform(-.2,.2),a))
-box('env',(TX+.17,TY+.13,TZ+.002),(.11,.22,.003),'paperw','small',1,.0005,(0,0,.32)); tube('key',[(TX+.18,TY+.10,TZ+.0065),(TX+.165,TY+.145,TZ+.0065)],.002,'brass','small',6); lathe('kr',[(.006,0),(.0105,.0),(.0105,.003),(.006,.003),(.006,0)],(TX+.184,TY+.088,TZ+.005),'brass','small',20); box('kb',(TX+.171,TY+.146,TZ+.0065),(.008,.006,.002),'brass','small',0,0,(0,0,.3))
+    a=i*1.26+.3; r=.09+.03*(i%3); z=.33-.05*(i%2); p=[(TX+.04,TY,TZ+.15),(TX+.04+.02*math.cos(a),TY+.02*math.sin(a),TZ+.24),(TX+.04+r*.6*math.cos(a),TY+r*.6*math.sin(a),TZ+z),(TX+.04+r*math.cos(a),TY+r*math.sin(a),TZ+z-.07)]; tube('stm',p,.0018,'wilt','wilt',5); lathe('hdf',[(0,.0),(.012,-.006),(.022,-.022),(.013,-.034),(0,-.03)],p[-1],'wilt','wilt',9,sx=1,sy=.8,rot=(.5*math.cos(a),.4,a))
+for i in range(7): a=RND.random()*6.3; r=.06+RND.random()*.13; box('pt',(TX+.04+r*math.cos(a),TY+r*math.sin(a),TZ+.002),(.018,.010,.0015),'wilt','wilt',0,0,(RND.uniform(-.2,.2),RND.uniform(-.2,.2),a))
+NA=-.42; NC=Vector((TX+.175,TY+.115,TZ)); nu=Vector((-math.sin(NA),math.cos(NA),0)); nv=Vector((-math.cos(NA),-math.sin(NA),0)); box('env',NC+Vector((0,0,.0012)),(.165,.25,.0016),'paperw','small',1,.0004,(0,0,NA)); kp=lambda a,b_,z=.0045: tuple(NC+nu*a+nv*b_+Vector((0,0,z)))
+tube('key',[kp(-.028,-.052),kp(.030,-.052)],.0022,'brass','small',8); lathe('kr',[(.0065,0),(.0115,.0),(.0115,.0032),(.0065,.0032),(.0065,0)],kp(-.039,-.052,.003),'brass','small',22); [box('kb',kp(a,-.0575,.0046),(.0095,.0035,.0024),'brass','small',0,0,(0,0,NA)) for a in (.022,.029)]
+quad('note',[kp(-.118,-.034,.0024),kp(.118,-.034,.0024),kp(.118,.078,.0024),kp(-.118,.078,.0024)],'paperw','note'); u_=G['note'][0].data.uv_layers['UVMap']; [setattr(u_.data[l],'uv',q) for l,q in zip(G['note'][0].data.polygons[0].loop_indices,((0,0),(1,0),(1,1),(0,1)))]
 # pendant over the table
 tube('pf',[(TX,TY,KH),(TX,TY,2.1),(TX,TY,1.72)],.003,'black','small',6); lathe('pr',[(0,0),(.05,0),(.045,-.02),(0,-.025)],(TX,TY,KH),'enamel','small'); lathe('psd',[(.022,0),(.04,-.02),(.10,-.05),(.19,-.15),(.205,-.17),(.200,-.17),(.095,-.055),(.036,-.026),(.018,-.008)],(TX,TY,1.74),'shade','small',56); lathe('pb',[(0,-.13),(.024,-.122),(.032,-.098),(.026,-.068),(.013,-.045),(.013,-.01)],(TX,TY,1.74),'glow','bulbk',20)
 # ---- the two doors at the far end, their own piece (y = 0 is the wall)
@@ -296,6 +303,178 @@ def flower(x,y,z,h,lean,g,r_=.017,leaves=2):
         t=a+2.2+k*2.4; b=Vector((x,y,z+h*(.12+.16*k))); d=Vector((math.cos(t),math.sin(t),.55)); s_=Vector((-math.sin(t),math.cos(t),0)); L=h*.34; w=L*.17
         me=bpy.data.meshes.new('lf'); me.from_pydata([tuple(b),tuple(b+d*L*.5+s_*w),tuple(b+d*L+Vector((0,0,-L*.25))),tuple(b+d*L*.5-s_*w),tuple(b+d*L*.5-Vector((0,0,w*.5)))],[],[(0,4,1),(1,4,2),(2,4,3),(3,4,0)]); me.update(); o=add('lf',me,g,'stem'); boxuv(o,2); m_=o.modifiers.new('s','SOLIDIFY'); m_.thickness=.0006
 flower(HW-.035,2.62,.0,.13,math.pi+.5,'small')                    # through a gap in the hall floor
-flower(TX+.04,TY,TZ+.13,.17,-2.3,'small',.019,1)                 # one fresh stem among the dead ones
 flower(3.42,5.42,.03,.10,-2.6,'kid',.016,1)                     # aboard the paper boat
-flower(0,E-.085,.0,.135,-math.pi/2-.25,'end',.019)                # between the two doors
+
+# ---- two more doorways off the hall
+def opening(side,y0,y1,xi):
+    xo=side*HW; m=(xo+xi)/2; w=abs(xi-xo)+.03
+    for y in (y0,y1): box('li',(m,y+(-.012 if y==y0 else .012),DH/2),(w,.024,DH),'trim','trimh',2)
+    box('lt',(m,(y0+y1)/2,DH+.012),(w,y1-y0+.05,.024),'trim','trimh',1); a,b_=sorted((xo,xi)); quad('thr3',[(a,y0,.002),(a,y1,.002),(b_,y1,.002),(b_,y0,.002)],'wood','shell2')
+    for X,sg in ((xo,-side),(xi,side)):
+        for y,q in ((y0,-1),(y1,1)): box('ar',(X+sg*.012,y+q*.055,(DH+.1)/2),(.03,.10,DH+.1),'trim','trimh',2,.008)
+        box('at',(X+sg*.012,(y0+y1)/2,DH+.055),(.03,y1-y0+.21,.10),'trim','trimh',1,.008)
+opening(-1,OD0,OD1,OX1); opening(1,QD0,QD1,QX0)
+def walls(x0,x1,y0,y1,h,m,door,win,far,off=0):                   # door on the hall side, window on the far side
+    def q_(a,b_,z0,z1,o_=0): quad('rw',[(*a,z0),(*b_,z0),(*b_,z1),(*a,z1)],m,'shell2',(o_+off,z0))
+    d0,d1=door; w0,w1,wb,wt=win; xn=x1 if far==x0 else x0
+    q_((x0,y0),(x1,y0),0,h); q_((x0,y1),(x1,y1),0,h,.4); q_((xn,y0),(xn,d0-.1),0,h); q_((xn,d1+.1),(xn,y1),0,h,.3); q_((xn,d0-.1),(xn,d1+.1),DH+.1,h,.2)
+    q_((far,y0),(far,w0),0,h); q_((far,w1),(far,y1),0,h,.7); q_((far,w0),(far,w1),0,wb,.5); q_((far,w0),(far,w1),wt,h,.5)
+    s_=-1 if far==x0 else 1; o=far+s_*D
+    quad('rv',[(far,w0,wb),(far,w0,wt),(o,w0,wt),(o,w0,wb)],'plaster','shell2'); quad('rv',[(far,w1,wb),(far,w1,wt),(o,w1,wt),(o,w1,wb)],'plaster','shell2'); quad('rv',[(far,w0,wt),(far,w1,wt),(o,w1,wt),(o,w0,wt)],'plaster','shell2')
+    g='more'; wc_=(w0+w1)/2; box('sill',(far+s_*.03,wc_,wb-.012),(.30,w1-w0+.12,.03),'trim',g,1,.008); return far+s_*(D-.03)
+def sk4(x0,x1,y0,y1,d0,d1,xn,g='more'):
+    for y in (y0+.011,y1-.011): box('sk',((x0+x1)/2,y,.07),(x1-x0,.022,.14),'trim',g,0,.005)
+    xf=x0 if xn==x1 else x1; e=.011 if xf==x0 else -.011; box('sk',(xf+e,(y0+y1)/2,.07),(.022,y1-y0,.14),'trim',g,1,.005)
+    for a,b_ in ((y0,d0-.11),(d1+.11,y1)): box('sk',(xn-(.011 if xn==x1 else -.011),(a+b_)/2,.07),(.022,b_-a,.14),'trim',g,1,.005)
+g='more'
+# ---- the window: a room with a chair that looks out
+quad('ofl',[(OX0,OY0,0),(OX0,OY1,0),(OX1,OY1,0),(OX1,OY0,0)],'floor','shell2'); quad('oce',[(OX0,OY0,2.7),(OX1,OY0,2.7),(OX1,OY1,2.7),(OX0,OY1,2.7)],'plaster','shell2')
+wx=walls(OX0,OX1,OY0,OY1,2.7,'plaster',(OD0,OD1),(OW0,OW1,OB,OT),OX0); sk4(OX0,OX1,OY0,OY1,OD0,OD1,OX1)
+oc=(OW0+OW1)/2; third=(OW1-OW0)/3
+for y in (OW0+.03,OW1-.03,OW0+third,OW1-third): box('wf',(wx,y,(OB+OT)/2),(.05,.06,OT-OB),'trim',g,2)
+for z in (OB+.03,OT-.03): box('wb',(wx,oc,z),(.05,OW1-OW0,.06),'trim',g,1)
+box('wb',(wx,oc,OB+1.22),(.035,OW1-OW0,.04),'trim',g,1); quad('pane3',[(wx,OW0,OB),(wx,OW1,OB),(wx,OW1,OT),(wx,OW0,OT)],'glass','pane3')
+tube('rod',[(OX0+.10,OW0-.35,OT+.12),(OX0+.10,oc,OT+.112),(OX0+.10,OW1+.35,OT+.12)],.011,'brass',g)
+for q,(a,b_) in enumerate(((OW0-.32,OW0+.16),(OW1-.12,OW1+.32))):
+    def cu(u,v,a=a,b_=b_,q=q): return (OX0+.10+.034*math.sin(u*math.pi*13+.5*math.sin(v*3)+q)*(.6+.4*v)+.01*math.sin(u*29+v*4),(a+b_)/2+(u-.5)*(b_-a),OT+.11-v*2.34)
+    sheet('curtain',cu,110,40,'linen',g,.002)
+for i in range(13): box('ra',(OX0+.085,oc-.72+i*.12,.33),(.10,.055,.46),'sheet',g,2,.018)                     # radiator
+box('ra2',(OX0+.085,oc,.10),(.05,1.55,.03),'sheet',g,1); tube('rp',[(OX0+.085,oc+.80,.12),(OX0+.085,oc+.88,.10),(OX0+.085,oc+.88,0)],.012,'sheet',g)
+# armchair, turned to the glass
+def soft(n,c,d,m,rz,pv,bv=.06,ax=0): R_=Matrix.Rotation(rz,4,'Z'); return box(n,Vector((pv[0],pv[1],0))+R_@Vector(c),d,m,g,ax,bv,(0,0,rz))
+mat('velvet','#3f4a44',.95); av=(-3.85,8.28); az=-math.pi/2+.32
+soft('a1',(0,0,.27),(.62,.62,.22),'velvet',az,av,.05); soft('a2',(0,-.02,.42),(.56,.58,.14),'velvet',az,av,.06); soft('a3',(0,.31,.62),(.66,.17,.80),'velvet',az,av,.07)
+for q in (-1,1): soft('a4',(q*.355,-.02,.42),(.15,.66,.42),'velvet',az,av,.06)
+R_=Matrix.Rotation(az,4,'Z'); [lathe('af',[(0,.16),(.022,.16),(.014,0),(0,0)],Vector((av[0],av[1],0))+R_@Vector((a*.27,b_*.26,0)),'wood',g,12) for a in (-1,1) for b_ in (-1,1)]
+box('st',(-4.35,8.95,.52),(.40,.40,.025),'wood',g,0,.006); [box('sl',(-4.35+a*.16,8.95+b_*.16,.255),(.028,.028,.51),'wood',g,2) for a in (-1,1) for b_ in (-1,1)]; mugs(-4.40,8.88,.5325,g,2.6); mugs(-4.30,9.03,.5325,g,-.4)     # two cups, one of them clean
+for i,(m,rz) in enumerate((('blue',.1),('paperw',-.15),('red',.25))): box('bk',(-4.02,9.12,.018+i*.034),(.15,.21,.03),m,g,1,.003,(0,0,rz))
+lathe('pot',[(0,0),(.062,0),(.085,.13),(.092,.135),(.092,.155),(.078,.155),(.074,.12),(0,.12)],(OX0-.02,8.62,OB+.003),'red',g,28); flower(OX0-.02,8.62,OB+.12,.19,2.9,g,.020,2)
+box('bc',(-2.35,OY1-.16,.95),(1.5,.28,.03),'wood',g); [box('bs',(-2.35+q*.74,OY1-.16,.95),(.025,.28,1.9),'wood',g,2) for q in (-1,1)]; [box('bh',(-2.35,OY1-.16,z),(1.46,.27,.022),'wood',g) for z in (.10,.50,1.36,1.88)]; box('bb',(-2.35,OY1-.02,.95),(1.5,.012,1.9),'black',g,2)
+for z0 in (.111,.511,.966,1.371):
+    x=-3.05
+    while x<-1.70:
+        w=RND.uniform(.016,.042); h=RND.uniform(.19,.30)
+        if RND.random()<.86: box('bk',(x+w/2,OY1-.17,z0+h/2),(w,RND.uniform(.14,.20),h),RND.choice(['red','blue','green','paperw','black','wood','cab','velvet']),g,2,.002)
+        x+=w+.002
+# ---- the room where it rains
+quad('qfl',[(QX0,QY0,0),(QX0,QY1,0),(QX1,QY1,0),(QX1,QY0,0)],'floor','shell2'); quad('qce',[(QX0,QY0,2.7),(QX1,QY0,2.7),(QX1,QY1,2.7),(QX0,QY1,2.7)],'plaster','shell2')
+wx=walls(QX0,QX1,QY0,QY1,2.7,'paper',(QD0,QD1),(QW0,QW1,QB,QT),QX1,.3); sk4(QX0,QX1,QY0,QY1,QD0,QD1,QX0)
+qc_=(QW0+QW1)/2
+for y in (QW0+.03,QW1-.03,qc_): box('wf',(wx,y,(QB+QT)/2),(.05,.06,QT-QB),'trim',g,2)
+for z in (QB+.03,QT-.03,QB+.88): box('wb',(wx,qc_,z),(.045,QW1-QW0,.05),'trim',g,1)
+quad('pane4',[(wx,QW0,QB),(wx,QW1,QB),(wx,QW1,QT),(wx,QW0,QT)],'glass','pane4')
+tube('rod',[(QX1-.09,QW0-.28,QT+.11),(QX1-.09,qc_,QT+.104),(QX1-.09,QW1+.28,QT+.11)],.010,'brass',g)
+for q,(a,b_) in enumerate(((QW0-.25,QW0+.16),(QW1-.12,QW1+.25))):
+    def cu(u,v,a=a,b_=b_,q=q): return (QX1-.09-.030*math.sin(u*math.pi*12+.6*math.sin(v*3)+q)*(.6+.4*v),(a+b_)/2+(u-.5)*(b_-a),QT+.10-v*2.18)
+    sheet('curtain',cu,100,36,'linen',g,.002)
+# double bed, head at the +y wall; x- side slept in, x+ side untouched
+MX,MY0,MY1=3.10,9.30,11.30; hw=.80
+box('hb',(MX,MY1+.0,.72),(hw*2+.10,.05,.86),'wood',g,0,.012); box('hb2',(MX,MY1-.01,1.17),(hw*2+.16,.075,.05),'wood',g,0,.014); [box('hp',(MX+q*(hw+.03),MY1,.60),(.06,.07,1.2),'wood',g,2,.01) for q in (-1,1)]; [box('bl',(MX+q*(hw+.01),(MY0+MY1)/2,.27),(.03,MY1-MY0,.16),'wood',g,1,.006) for q in (-1,1)]; box('fb',(MX,MY0,.36),(hw*2+.06,.04,.38),'wood',g,0,.010); [box('fl',(MX+q*hw,y,.10),(.06,.06,.20),'wood',g,2) for q in (-1,1) for y in (MY0+.03,MY1-.03)]
+box('mat',(MX,(MY0+MY1)/2+.01,.42),(hw*2-.03,MY1-MY0-.06,.20),'sheet',g,1,.05)
+def pl(cx,dent):
+    def f(u,v): a=(u-.5)*2; b_=(v-.5)*2; h=max(0,(1-a**4)*(1-b_**4))**.5; return (cx+a*.34*(1-.06*b_*b_),MY1-.30+b_*.20*(1-.06*a*a),.535+.105*h-dent*.055*math.exp(-(a*a*4+b_*b_*3))+dent*.008*math.sin(a*9+b_*5))
+    sheet('pil',f,34,28,'sheet',g,.004)
+pl(MX-.39,1); pl(MX+.39,0)
+def dv(u,v):                                                    # the cover: thrown back on one side, still tucked on the other
+    t=u*2.16-1.08; used=ss1(.12,-.18,t); top=MY1-.62-used*(.34+.30*ss1(-.05,-.75,t)); y=MY0+.03+v*(top-MY0-.03); f=used*(.016*math.sin(t*9+v*7)+.013*math.sin(v*15-t*5)+.010*math.sin(t*19+v*17)+.012)+.004*math.sin(t*30)*math.sin(v*21); z=.545+max(0,f)+used*.05*ss1(.78,1.,v)
+    if abs(t)>hw: d=abs(t)-hw; sg=1 if t>0 else -1; return (MX+sg*(hw+.020+.010*math.sin(v*21+sg)*min(1,d*7)),y,.548-d*.95+max(0,f)*max(0,1-d*8))
+    return (MX+t,y,z)
+sheet('duvet',dv,96,80,'linen',g,.03)
+for q in (-1,1):
+    x=MX+q*(hw+.36); box('bt',(x,MY1-.24,.50),(.42,.38,.025),'wood',g,0,.006); box('bb',(x,MY1-.24,.36),(.38,.34,.24),'wood',g,0,.006); box('bd',(x,MY1-.435,.36),(.34,.012,.18),'wood',g,0,.004); lathe('kn',[(0,.022),(.012,.02),(.012,.008),(.006,0),(0,0)],(x,MY1-.441,.37),'brass',g,14,rot=(math.pi/2,0,0)); [box('bl',(x+a*.17,MY1-.24+b_*.15,.12),(.03,.03,.24),'wood',g,2) for a in (-1,1) for b_ in (-1,1)]
+x=MX-hw-.36; lathe('lb',[(0,0),(.055,0),(.055,.012),(.018,.03),(.016,.16),(0,.165)],(x,MY1-.22,.5125),'brass',g,28); lathe('ls',[(.062,.16),(.108,0),(.105,0),(.059,.158)],(x,MY1-.22,.64),'dome','bulbd',36)
+glassp2=[(0,.006),(.027,.006),(.031,.10),(.0325,.10),(.029,0),(0,0)]; lathe('g3',glassp2,(x+.12,MY1-.33,.5125),'glass','glass',28); lathe('w3',[(0,.007),(.0265,.007),(.029,.075),(0,.075)],(x+.12,MY1-.33,.5125),'glass','glass',28)
+box('nt',(MX+hw+.36,MY1-.26,.5135),(.11,.15,.0015),'paperw',g,1,0,(0,0,.2))
+# buckets, a chair with nothing on it, one pair of shoes
+def pail(x,y,s_): lathe('pail',[(0,.008),(.095*s_,.008),(.125*s_,.22*s_),(.132*s_,.225*s_),(.132*s_,.232*s_),(.121*s_,.225*s_),(.09*s_,.0),(0,0)],(x,y,0),'enamel',g,36); lathe('pw',[(0,.15*s_),(.112*s_,.15*s_)],(x,y,0),'glass','glass',30)
+pail(2.02,9.25,1.0); pail(4.42,9.02,.82); lathe('bowl',[(0,.006),(.05,.006),(.12,.07),(.126,.07),(.055,0),(0,0)],(1.75,10.35,0),'ceramic',g,36)
+chair('cQ',1.55,10.86,-.6+math.pi*.0,'more')
+for q in (-1,1): 
+    def sh(u,v,q=q): a=u*2*math.pi; L=(v-.5); w=.040*(1-(2*abs(L))**5*.5)*(1+.12*math.cos(v*6)); h=.05+.02*ss1(.2,.9,v) if True else 0; c=max(0,1-(2*abs(L))**8)**.5; return (2.06+q*.055+w*c*math.cos(a),9.92+q*.012+L*.25,.002+max(0,math.sin(a))*h*c)
+    sheet('shoe',sh,20,16,'black',g,.004)
+flower(QX1-.14,8.42,0,.15,2.6,g,.019,2)
+
+# ==== what comes back while you remember =====================================================
+for n,c,q in (('icing','#c9b7a6',.45),('sponge','#a8763e',.9),('choc','#2c1710',.35),('jam','#7c1c1e',.2),('crust','#9a6430',.8),('apple','#8e2620',.3),('pear','#8f8f3a',.45),('orange','#b8641c',.5),('grape','#33203c',.3),('cream','#d6ccb8',.6),('pinki','#b97f80',.45),('mint','#8fa68c',.45),('tea','#5a2c10',.1),('petal2','#a8433c',.7),('petal3','#c78a3c',.7),('petal4','#b57f93',.7),('rose','#8a4a56',.8)): mat(n,c,q)
+g='feast'; at=lambda dx,dy,z=0:(TX+dx,TY+dy,TZ+z)
+def disc(c,r_,h,m,bv=.006,n=44,gg=None): return lathe('ds',[(0,h),(r_-bv,h),(r_-bv*.3,h-bv*.3),(r_,h-bv),(r_,0),(0,0)],c,m,gg or g,n)
+def stand(c,r_,h): lathe('sd',[(0,h),(r_,h+.004),(r_+.004,h+.010),(r_+.004,h),(.02,h-.012),(.012,h*.5),(.05,.004),(.052,0),(0,0)],c,'ceramic',g,44)
+# cake on a stand
+C_=at(-.24,-.02); stand(C_,.150,.075); z=.082; disc((C_[0],C_[1],C_[2]+z),.128,.085,'cream',.012,56); disc((C_[0],C_[1],C_[2]+z+.085),.086,.065,'pinki',.010,48)
+for k in range(18): a=k/18*6.283; ball('bd',(C_[0]+.128*math.cos(a),C_[1]+.128*math.sin(a),C_[2]+z+.006),.010,'icing',grp=g); ball('bd',(C_[0]+.112*math.cos(a+.17),C_[1]+.112*math.sin(a+.17),C_[2]+z+.090),.0095,'jam' if k%3==0 else 'icing',grp=g)
+for k in range(7): a=k/7*6.283; x_,y_=C_[0]+.056*math.cos(a),C_[1]+.056*math.sin(a); lathe('cn',[(0,.055),(.0035,.055),(.0035,0),(0,0)],(x_,y_,C_[2]+z+.150),'candle',g,10); lathe('fl',[(0,.024),(.0035,.010),(.0042,.005),(0,0)],(x_,y_,C_[2]+z+.207),'glow','flame',8)
+# the plates are full
+def slice_(c,rz,m1='sponge',m2='cream'):
+    for k,(m,h) in enumerate(((m1,.018),(m2,.006),(m1,.018),(m2,.007))):
+        zz=sum((.018,.006,.018,.007)[:k]); v=[(0,0,zz),(.095,-.030,zz),(.095,.030,zz),(0,0,zz+h),(.095,-.030,zz+h),(.095,.030,zz+h)]; me=bpy.data.meshes.new('sl'); me.from_pydata(v,[],[(0,2,1),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)]); me.update(); o=add('sl',me,g,m,bevel=.002); boxuv(o,0); o.location=c; o.rotation_euler=(0,0,rz)
+slice_(at(-.035,-.47,.011),.7); ball('st',at(.028,-.42,.062),.012,'jam',grp=g); slice_(at(-.01,.40,.013),-.5,'choc','cream'); ball('st',at(.05,.37,.064),.012,'jam',grp=g)
+# fruit
+B_=at(-.27,-.40); lathe('fb',[(0,.012),(.05,.012),(.115,.062),(.135,.085),(.139,.083),(.12,.055),(.055,0),(0,0)],B_,'blue',g,48)
+for dx,dy,dz,rr,m in ((-.045,-.03,.075,.042,'apple'),(.045,-.035,.075,.040,'orange'),(.0,.05,.075,.042,'pear'),(-.005,-.005,.125,.040,'apple'),(.055,.035,.085,.036,'orange'),(-.06,.045,.082,.037,'pear')): ball('fr',(B_[0]+dx,B_[1]+dy,B_[2]+dz),rr,m,1,1,.95,grp=g)
+for k in range(26): a=k*2.4; q=k/26; ball('gr',(B_[0]+.085+.028*math.cos(a)*(1-q*.6),B_[1]+.0+.028*math.sin(a)*(1-q*.6),B_[2]+.105-q*.075),.0115,'grape',grp=g)
+# pie, bread, croissants
+P_=at(-.25,.50); disc(P_,.128,.022,'ceramic',.006); lathe('pi',[(0,.040),(.09,.040),(.112,.036),(.122,.046),(.128,.038),(.112,.010),(0,.010)],P_,'crust',g,48); disc((P_[0],P_[1],P_[2]+.036),.103,.006,'jam',.002)
+for k in range(5):
+    q=(k-2)*.042; L=2*math.sqrt(max(0,.108**2-q*q)); box('lt',(P_[0]+q,P_[1],P_[2]+.046),(.013,L,.006),'crust',g,1,.002); box('lt',(P_[0],P_[1]+q,P_[2]+.049),(L,.013,.006),'crust',g,0,.002)
+box('bb',at(.27,.50,.009),(.20,.30,.016),'wood',g,1,.005,(0,0,.12)); 
+def loaf(u,v): a=(u-.5)*2; t=v*math.pi; rr=(1-abs(a)**5)**.5; c=.004*math.sin(a*22)*math.sin(t); return (TX+.27+.055*math.cos(t)*rr*(1+c*8)+a*.012,TY+.50+a*.115,TZ+.018+(.070+c)*math.sin(t)**.8*rr)
+sheet('lf',loaf,40,24,'crust',g,.003)
+def crois(cx,cy,rz,m='crust'):
+    def f(u,v): t=(u-.5)*2.6; a=v*6.283; rr=.030*(1-abs(u-.5)**2*3.4)*(1+.10*abs(math.sin(u*22))); R2=.062; px,py=(R2+rr*math.cos(a))*math.cos(t),(R2+rr*math.cos(a))*math.sin(t); return (TX+cx+px*math.cos(rz)-py*math.sin(rz),TY+cy+px*math.sin(rz)+py*math.cos(rz),TZ+.030+rr*math.sin(a)*.9)
+    sheet('cr',f,44,14,m,g,.002)
+crois(.29,-.50,2.6); crois(.24,-.56,.7); crois(.31,-.41,3.7)
+# biscuits, cupcakes, macarons, sweets
+K_=at(.02,-.20); disc(K_,.088,.010,'ceramic',.004)
+for k in range(9): a=k*2.4; q=.052*math.sqrt(k/9); disc((K_[0]+q*math.cos(a),K_[1]+q*math.sin(a),K_[2]+.011+.009*(k%3)),.027,.009,'sponge',.004,22); [ball('cc',(K_[0]+q*math.cos(a)+.011*math.cos(b_*2.1+k),K_[1]+q*math.sin(a)+.011*math.sin(b_*2.1+k),K_[2]+.020+.009*(k%3)),.0032,'choc',grp=g) for b_ in range(4)]
+for k,(dx,dy,m) in enumerate(((.03,.20,'pinki'),(-.055,.17,'mint'),(-.02,.265,'icing'))):
+    c=at(dx,dy); lathe('cu',[(0,.036),(.027,.036),(.030,.034),(.021,0),(0,0)],c,'choc' if k!=1 else 'crust',g,24); lathe('ci',[(0,.040),(.007,.036),(.013,.027),(.012,.024),(.021,.017),(.020,.013),(.028,.004),(.026,0),(0,0)],(c[0],c[1],c[2]+.035),m,g,26); ball('ch',(c[0],c[1],c[2]+.078),.0075,'jam',grp=g)
+for k in range(11): a=k*2.39; q=.020+.012*(k%3); x_,y_=at(.33,.02+.0)[0]+q*math.cos(a)*1.0,TY+.29+q*math.sin(a)*1.3; ball('sw',(x_,y_,TZ+.008+.012*(k%2)),.0085,('apple','petal3','mint','pinki','orange')[k%5],1.2,1,1,grp=g)
+# teapot and two full cups, by the clean plate
+Q_=at(-.31,.25); ball('tp',(Q_[0],Q_[1],Q_[2]+.058),.062,'blue',1,1,.92,grp=g); lathe('tl',[(0,.034),(.008,.030),(.009,.022),(.004,.016),(.030,.008),(.036,0),(0,0)],(Q_[0],Q_[1],Q_[2]+.108),'blue',g,26); tube('ts',[(Q_[0]+.045,Q_[1]-.02,Q_[2]+.045),(Q_[0]+.085,Q_[1]-.04,Q_[2]+.070),(Q_[0]+.105,Q_[1]-.05,Q_[2]+.105)],.0095,'blue',g,12); tube('th',[(Q_[0]-.050,Q_[1]+.02,Q_[2]+.090),(Q_[0]-.095,Q_[1]+.04,Q_[2]+.085),(Q_[0]-.090,Q_[1]+.04,Q_[2]+.035),(Q_[0]-.050,Q_[1]+.02,Q_[2]+.030)],.006,'blue',g,10)
+for dx,dy,ro in ((.13,-.60,1.2),(-.10,.60,-1.)): c=at(dx,dy); mugs(c[0],c[1],c[2],g,ro); disc((c[0],c[1],c[2]+.070),.034,.002,'tea',.0005,20)
+# the flowers, alive again and more of them
+g='bloom'
+for i in range(13):
+    a=i*2.4; q=.045+.085*math.sqrt(i/13); hgt=.20+.05*math.cos(i*1.7)+(.05 if i<4 else 0); c=Vector((TX+.04,TY,TZ+.15)); tip=c+Vector((q*math.cos(a),q*math.sin(a),hgt)); tube('sb',[tuple(c),tuple(c+Vector((q*.35*math.cos(a),q*.35*math.sin(a),hgt*.55))),tuple(tip)],.0019,'stem',g,5)
+    n_=(tip-c); n_.z*=.75; Q=n_.normalized().to_track_quat('Z','Y').to_matrix().to_4x4(); col=('petal','petal2','petal3','petal4')[i%4]; rr=.026 if i%4 else .030
+    for ring,(np_,k2,lift) in enumerate(((8,1.,.28),(6,.66,.62),(4,.36,1.0))):
+        for k in range(np_):
+            t=(k+.5*ring)/np_*6.283; P2=lambda l,w,h_: Q@Vector(((l*math.cos(t)-w*math.sin(t))*rr*k2,(l*math.sin(t)+w*math.cos(t))*rr*k2,h_*rr*lift+ring*.0016)); me=bpy.data.meshes.new('pe'); me.from_pydata([tuple(tip+P2(*p)) for p in ((.12,0,0),(.6,.30,.35),(1.0,.26,.75),(1.12,0,.85),(1.0,-.26,.75),(.6,-.30,.35),(.62,0,.22))],[],[(0,6,1),(1,6,2),(2,6,3),(3,6,4),(4,6,5),(5,6,0)]); me.update(); o=add('pe',me,g,col); boxuv(o,2); [setattr(p,'use_smooth',True) for p in me.polygons]
+    lathe('po',[(0,.006),(.005,.004),(.006,0),(0,0)],tuple(tip+Q@Vector((0,0,.004))),'pollen',g,10,rot=Q.to_euler())
+    if i%2: t=a+1.2; b_=c+Vector((q*.4*math.cos(a),q*.4*math.sin(a),hgt*.5)); d_=Vector((math.cos(t),math.sin(t),.4)); s_=Vector((-math.sin(t),math.cos(t),0)); me=bpy.data.meshes.new('lf'); me.from_pydata([tuple(b_),tuple(b_+d_*.03+s_*.010),tuple(b_+d_*.058-Vector((0,0,.010))),tuple(b_+d_*.03-s_*.010),tuple(b_+d_*.03-Vector((0,0,.004)))],[],[(0,4,1),(1,4,2),(2,4,3),(3,4,0)]); me.update(); o=add('lf',me,g,'stem'); boxuv(o,2)
+# ---- toys, everywhere
+g='toys'
+ball('bal',(2.02,6.02,.115),.115,'red',grp=g); [lathe('bn',[(.0005,.1155),(.030,.1115),(.060,.0985)],(2.02,6.02,.115),'paperw',g,30,rot=(q,.3,0)) for q in (.5,2.6)]
+for i,(dx,dy,z,rz,m) in enumerate(((0,0,0,.1,'blue'),(.075,.01,0,.4,'yellow'),(.035,.075,0,-.2,'red'),(.02,.02,.062,.5,'mint'),(.055,.04,.062,-.1,'pinki'),(.035,.03,.124,.3,'orange'),(.035,.03,.186,.9,'blue'),(.13,.10,0,.9,'red'),(-.10,.06,0,.2,'yellow'),(.05,-.13,0,1.2,'mint'))): box('bk',(3.78+dx,5.30+dy,z+.031),(.060,.060,.060),m,g,2,.004,(0,0,rz))
+def doll(x,y,rz,dress,hair,k=1.,z0=0):
+    R_=Matrix.Translation((x,y,z0))@Matrix.Rotation(rz,4,'Z'); W=lambda a,b_,c:tuple((R_@Vector((a*k,b_*k,c*k)))); lathe('dd',[(0,.0),(.085*k,.0),(.080*k,.012*k),(.040*k,.105*k),(.030*k,.128*k),(0,.13*k)],W(0,0,.008),dress,g,26,sx=1,sy=.9); ball('dh',W(0,0,.170),.046*k,'skin',grp=g); ball('hh',W(0,-.012,.180),.050*k,hair,1,.95,.98,grp=g); [ball('hp',W(q*.055,-.012,.165),.018*k,hair,1,1,1.7,grp=g) for q in (-1,1)]; [tube('da',[W(q*.030,0,.115),W(q*.070,.020,.085),W(q*.078,.045,.060)],.011*k,'skin',g,8) for q in (-1,1)]; [tube('dl',[W(q*.026,.03,.02),W(q*.034,.10,.018),W(q*.036,.135,.018)],.0125*k,'paperw',g,8) for q in (-1,1)]; [ball('df',W(q*.037,.145,.024),.015*k,'black',grp=g) for q in (-1,1)]; [ball('de',W(q*.016,.044,.172),.0045*k,'eye',grp=g) for q in (-1,1)]
+doll(2.93,6.28,2.75,'rose','hair',1.25); doll(3.20,6.36,3.2,'yellow','crust',1.15); doll(3.46,6.30,3.6,'blue','hair',1.05)          # three of them, in a row
+# rabbit
+rx,ry=2.22,6.42; ball('r1',(rx,ry,.085),.085,'paperw',.9,1,1.05,grp=g); ball('r2',(rx+.01,ry-.02,.205),.058,'paperw',grp=g); [tube('r3',[(rx+q*.022,ry-.01,.245),(rx+q*.035,ry+.005,.30),(rx+q*.045,ry+.0,.355)],.016,'paperw',g,10) for q in (-1,1)]; [ball('r4',(rx+q*.05,ry-.085,.035),.032,'paperw',.8,1.6,.8,grp=g) for q in (-1,1)]; [ball('r5',(rx+q*.022,ry-.072,.215),.006,'eye',grp=g) for q in (-1,1)]; ball('r6',(rx,ry-.078,.198),.006,'pinki',grp=g)
+# tea party on the rug
+for i,(dx,dy) in enumerate(((0,0),(.17,.06),(.05,.19),(-.14,.11))): c=(2.62+dx,5.86+dy,.012); lathe('ts',[(0,.004),(.030,.004),(.036,.008),(.037,.006),(.02,0),(0,0)],c,('pinki','mint','petal3','icing')[i],g,22); lathe('tc',[(0,.004),(.011,.004),(.020,.026),(.022,.026),(.013,0),(0,0)],(c[0],c[1],c[2]+.006),('pinki','mint','petal3','icing')[i],g,20)
+ball('tp2',(2.56,5.98,.045),.034,'icing',grp=g); tube('tq',[(2.585,5.96,.04),(2.615,5.94,.055),(2.625,5.935,.075)],.006,'icing',g,8)
+# doll's house, with its lights on
+hx,hy=4.10,4.98; box('h1',(hx,hy,.005),(.30,.52,.01),'wood',g); box('h2',(hx+.145,hy,.21),(.01,.52,.40),'rose',g,2); [box('h3',(hx,hy+q*.255,.21),(.30,.01,.40),'cream',g,2) for q in (-1,0,1)]; [box('h4',(hx,hy,z),(.30,.52,.01),'cream',g,1) for z in (.21,.41)]; [box('h5',(hx,hy+q*.145,.52),(.34,.375,.012),'jam',g,1,.002,(-q*.72,0,0)) for q in (-1,1)]; [box('h6',(hx+.02,hy+a,.03+z),(.07,.09,.035),m,g) for a,z,m in ((.13,0,'blue'),(-.13,.21,'pinki'),(.12,.21,'mint'),(-.12,0,'yellow'))]; [lathe('hl',[(0,.012),(.010,.010),(.012,0),(0,0)],(hx+.03,hy+a,z),'glow','fairy',10) for a,z in ((.13,.185),(-.13,.185),(.13,.385),(-.13,.385))]
+# rocking horse
+qx,qy=1.78,6.72; [tube('k1',[(qx-.02+q*.10,qy-.34,.13),(qx-.02+q*.10,qy-.12,.022),(qx-.02+q*.10,qy+.12,.022),(qx-.02+q*.10,qy+.34,.13)],.016,'red',g,10) for q in (-1,1)]; ball('k2',(qx-.02,qy,.38),.105,'cream',.85,1.75,.95,grp=g); tube('k3',[(qx-.02,qy-.13,.42),(qx-.02,qy-.22,.54),(qx-.02,qy-.25,.62)],.055,'cream',g,14); ball('k4',(qx-.02,qy-.31,.62),.055,'cream',.85,1.7,.9,grp=g); [tube('k5',[(qx-.02+a*.065,qy+b_*.13,.32),(qx-.02+a*.095,qy+b_*.17,.04)],.020,'cream',g,10) for a in (-1,1) for b_ in (-1,1)]; box('k6',(qx-.02,qy+.02,.478),(.13,.16,.02),'red',g,0,.008); tube('k7',[(qx-.02,qy-.17,.60),(qx-.02,qy-.13,.52),(qx-.02,qy-.07,.47)],.022,'hair',g,8); tube('k8',[(qx-.02,qy+.17,.42),(qx-.02,qy+.24,.36),(qx-.02,qy+.25,.24)],.020,'hair',g,8)
+# top, drum, crayons and paper on the boards
+lathe('tpn',[(0,.115),(.005,.113),(.005,.075),(.045,.062),(.050,.052),(.030,.028),(.004,.003),(0,0)],(2.42,5.02,0),'blue',g,28,rot=(.16,.1,0)); lathe('dr',[(0,.12),(.088,.12),(.092,.116),(.092,.004),(.088,0),(0,0)],(3.46,5.02,0),'red',g,36); lathe('dr2',[(0,.123),(.084,.122),(.084,.12)],(3.46,5.02,0),'paperw',g,36); [lathe('dr3',[(.0925,z+.010),(.096,z+.008),(.096,z),(.0925,z-.002)],(3.46,5.02,0),'yellow',g,36) for z in (.004,.106)]
+def drawing(c,w,rz,m,face=None):
+    h=w*560/760; o=quad('dw',[(-w/2,-h/2,0),(w/2,-h/2,0),(w/2,h/2,0),(-w/2,h/2,0)],m,g); u2=o.data.uv_layers['UVMap']; [setattr(u2.data[l],'uv',q) for l,q in zip(o.data.polygons[0].loop_indices,((0,0),(1,0),(1,1),(0,1)))]; o.location=c; o.rotation_euler=(math.pi/2,rz,math.pi) if face else (0,0,rz); return o
+drawing((2.72,5.42,.0135),.30,-1.9,'drawC'); drawing((3.05,5.20,.004),.30,-1.2,'drawB')
+for i in range(6): a=i*1.3; box('cy',(2.86+.05*math.cos(a)+i*.02,5.36+.07*math.sin(a),.016),(.085,.008,.008),('red','blue','yellow','mint','orange','rose')[i],g,0,.002,(0,0,a))
+# bunting over the bed
+pts=[(1.25+i*.29,CY1-.03,2.20-.13*math.sin((i%5)/5*math.pi)) for i in range(12)]; tube('bn',pts,.003,'paperw',g,5)
+for i in range(11): p,q=Vector(pts[i]),Vector(pts[i+1]); m_=(p+q)/2; me=bpy.data.meshes.new('fg'); me.from_pydata([tuple(p*.9+q*.1),tuple(p*.1+q*.9),(m_.x,m_.y,m_.z-.17)],[],[(0,1,2)]); me.update(); o=add('fg',me,g,('red','yellow','mint','blue','pinki')[i%5]); boxuv(o,2); k_=o.modifiers.new('s','SOLIDIFY'); k_.thickness=.002
+# ---- around the picture: drawings on the wall, a string of small lights
+g='notes'
+drawing((3.34,CY0+.004,.98),.27,.05,'drawA',1); drawing((2.96,CY0+.004,1.02),.23,-.06,'drawB',1); drawing((2.68,CY0+.004,.90),.20,.09,'drawC',1)
+def smallframe(c,rz,w,h,m):
+    R_=Matrix.Translation(c)@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(-.18,4,'X')
+    for d_,p,mm in (((w,.014,h),(0,0,h/2),'wood'),((w-.024,.004,h-.024),(0,-.0065,h/2),'paperw')): o=box('sf',(0,0,0),d_,mm,g,0,.002); o.matrix_world=R_@Matrix.Translation(p)
+def inside(c,rz,w,h,m,uvb):
+    smallframe(c,rz,w,h,m); o=quad('sq',[(-(w-.045)/2,-.0092,.0225),((w-.045)/2,-.0092,.0225),((w-.045)/2,-.0092,h-.0225),(-(w-.045)/2,-.0092,h-.0225)],m,g); o.matrix_world=Matrix.Translation(c)@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(-.18,4,'X'); u2=o.data.uv_layers['UVMap']; a_,b_,c_,d_=uvb; [setattr(u2.data[l],'uv',q) for l,q in zip(o.data.polygons[0].loop_indices,((a_,b_),(c_,b_),(c_,d_),(a_,d_)))]
+inside((3.44,4.14,DZ),math.pi+.45,.105,.135,'drawA',(.60,.05,.90,.48)); inside((2.98,4.10,DZ),math.pi-.15,.12,.095,'drawB',(.2,.05,.85,.85))
+ln=[(2.50+i*.115,CY0+.075+.02*math.sin(i*1.9),1.235-.055*abs(math.sin(i*.9))) for i in range(11)]; tube('lw',ln,.0016,'black',g,5); [lathe('lb',[(0,.0),(.006,-.004),(.0075,-.013),(.004,-.021),(0,-.022)],p,'glow','fairy2',10) for p in ln]
+for k,(y,rz) in enumerate(((TY-.44,math.pi/2+.08),(TY-.01,math.pi/2),(TY+.43,math.pi/2-.1))): chair('cF',TX-.70,y,rz,'feast')      # three more places, on the window side

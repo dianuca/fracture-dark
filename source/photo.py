@@ -19,8 +19,25 @@ c=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',c); S.collection.object
 def finish(src,dst):
     a=cv2.imread(src).astype(np.float32)/255; g_=a.mean(2,keepdims=True); a=a*.62+g_*.38; a=a*.80+np.array([.085,.115,.135]); a=a*np.array([.88,.97,1.04]); h,w=a.shape[:2]; Y_,X_=np.mgrid[0:h,0:w]; v=((X_/w-.5)**2+(Y_/h-.5)**2)*2; a*=(1-.35*v)[...,None]; a+=np.random.default_rng(2).normal(0,.016,(h,w,1)); a=cv2.GaussianBlur(a.astype(np.float32),(0,0),.9); im=(np.clip(a,0,1)*255).astype(np.uint8); cv2.imwrite(dst,im); return im
 O='/home/claude/dark/out/'; im=finish(O+'photo.png',O+'photo.jpg'); cv2.imwrite(T+'kidphoto_c.png',cv2.resize(im,(1024,1024),interpolation=cv2.INTER_CUBIC)); cv2.imwrite(T+'kidphoto_n.png',np.full((64,64,3),(255,128,128),np.uint8)); cv2.imwrite(T+'kidphoto_r.png',np.full((64,64,3),(0,110,0),np.uint8))
-# the same picture, remembered: both doors open
+# the same picture, remembered: everyone is in it, and both doors are open
+def one(x,y,h,coat,hair,skirt,style,legs='blue',grown=False):
+    k=h/1.07; L=lambda n,p,m,z=0,**q: lathe(n,[(a*k,b*k) for a,b in p],(x,y,z),m,g,34,**q)
+    if grown: # longer legs, a narrower shape
+        k=h/1.72; hip=.86
+        if skirt: L('co',[(0,.50),(.225,.50),(.220,.54),(.165,.86),(.140,1.02),(.170,1.24),(.150,1.36),(.075,1.44),(0,1.45)],coat,sx=1,sy=.72)
+        else: L('co',[(0,.80),(.180,.80),(.182,.86),(.178,1.05),(.205,1.28),(.185,1.38),(.080,1.46),(0,1.47)],coat,sx=1.05,sy=.66)
+        for q in (-1,1): tube('lg',[(x+q*.085*k,y,.84*k),(x+q*.088*k,y,.42*k),(x+q*.088*k,y,.06*k)],(.045 if skirt else .068)*k,'skin' if skirt else legs,g); ball('sh',(x+q*.09*k,y+.02,.035*k),.055*k,'boot',.9,1.7,.7,grp=g); tube('ar',[(x+q*.165*k,y,1.34*k),(x+q*.245*k,y+.01,1.08*k),(x+q*.262*k,y-.0,.84*k)],.048*k,coat,g); ball('hn',(x+q*.264*k,y,.79*k),.036*k,'skin',grp=g)
+        tube('nk',[(x,y,1.40*k),(x,y,1.54*k)],.05*k,'skin',g); ball('hd',(x,y,1.60*k),.098*k,hair,.94,1.04,1.12,grp=g)
+        if style=='bun': ball('bu',(x,y-.07*k,1.70*k),.052*k,hair,grp=g)
+        return
+    L('co',[(0,.34),(.185 if skirt else .165,.34),(.180 if skirt else .168,.37),(.138,.55),(.112,.72),(.092,.80),(.060,.835),(0,.84)],coat,sx=1.03,sy=.82); ball('hd',(x,y,.95*k),.100*k,hair,.97,1.02,1.06,grp=g)
+    for q in (-1,1):
+        tube('lg',[(x+q*.058*k,y,.36*k),(x+q*.060*k,y,.12*k)],.031*k,'paperw' if skirt else legs,g); ball('sh',(x+q*.062*k,y+.01,.045*k),.050*k,'boot',.9,1.35,.9,grp=g); tube('ar',[(x+q*.095*k,y,.77*k),(x+q*.165*k,y,.66*k),(x+q*.200*k,y,.56*k)],.034*k,coat,g); ball('hn',(x+q*.205*k,y,.535*k),.025*k,'skin',grp=g)
+        if style=='tails': tube('tl',[(x+q*.085*k,y-.02,.97*k),(x+q*.150*k,y-.03,.93*k),(x+q*.150*k,y-.03,.80*k)],.030*k,hair,g)
+    if style=='long': L('lh',[(0,.0),(.075,.0),(.098,.16),(.104,.26),(.09,.34),(0,.36)],hair,z=.68*k,sx=1,sy=.72)
+for n_,c_,q_ in (('fa','#3b4038',.9),('mo','#7a3f3c',.9),('g1','#a07a38',.9),('g3','#6d7f66',.9),('h1','#241a14',.8),('h2','#3c2618',.8),('h3','#5e3c22',.8)): mat(n_,c_,q_)
+one(-.47,6.36,1.76,'fa','h1',0,'short','black',True); one(.50,6.40,1.64,'mo','h2',1,'bun','blue',True); one(-.27,5.98,1.24,'g1','h2',1,'long'); one(.33,5.92,.86,'g3','h3',1,'tails')
 for o in G['endL']+G['endR']: o.hide_render=True
 for q,c_ in ((-.415,(1,.66,.34)),(.415,(.86,.93,1))):
-    m=bpy.data.materials.new('op'); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=(0,0,0,1); p.inputs['Emission Color'].default_value=(*c_,1); p.inputs['Emission Strength'].default_value=5; me=bpy.data.meshes.new('op'); me.from_pydata([(q-.33,8.3,0),(q+.33,8.3,0),(q+.33,8.3,2.1),(q-.33,8.3,2.1)],[],[(0,1,2,3)]); me.materials.append(m); S.collection.objects.link(bpy.data.objects.new('op',me)); light('ol','AREA',(q,7.75,1.05),aim((0,0,0),(-q*.2,-1,-.12)),60,c_,shape='RECTANGLE',size=.6,size_y=2)
+    m=bpy.data.materials.new('op'); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=(0,0,0,1); p.inputs['Emission Color'].default_value=(*c_,1); p.inputs['Emission Strength'].default_value=3.2; me=bpy.data.meshes.new('op'); me.from_pydata([(q-.33,8.3,0),(q+.33,8.3,0),(q+.33,8.3,2.9),(q-.33,8.3,2.9)],[],[(0,1,2,3)]); me.materials.append(m); S.collection.objects.link(bpy.data.objects.new('op',me)); light('ol','AREA',(q,7.75,1.05),aim((0,0,0),(-q*.2,-1,-.12)),60,c_,shape='RECTANGLE',size=.6,size_y=2)
 S.view_settings.exposure=.7; S.render.filepath=O+'photo2.png'; bpy.ops.render.render(write_still=True); im=finish(O+'photo2.png',O+'photo2.jpg'); cv2.imwrite('/home/claude/dark/site/assets/photo-open.jpg',cv2.resize(im,(620,820)),[cv2.IMWRITE_JPEG_QUALITY,88])

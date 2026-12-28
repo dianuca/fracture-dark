@@ -1,6 +1,6 @@
 # Neither
 
-A house at night, with two doors at the end of the hall. A short, quiet 3D walk about being stuck between two choices.
+A house everyone thinks is empty. It is not; it only gets warm for whoever stays. A slow 3D story told by scrolling, with two doors at the end of the hall.
 
 Scroll to move, hold to stay with something. It is fiction.
 
